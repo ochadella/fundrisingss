@@ -19,6 +19,7 @@ export type User = {
     phone?: string;
     position?: string;
     unread?: number;
+    auditSeenAt?: string | null;
     lastLoginAt?: string;
     createdAt?: string;
 };

@@ -36,6 +36,7 @@ import {
     ensureSeeded,
     updateOwnProfile,
     markInboxRead,
+    markAuditSeen,
     deleteRole,
     updateRole,
     changeOwnPassword,
@@ -197,7 +198,8 @@ export async function handle(request) {
                 lastLoginAt: staff.lastLoginAt || '',
                 createdAt: staff.createdAt || '',
                 mustChange: Boolean(staff.mustChange),
-                unread: staff.scope === 'admin' ? (current.inbox || []).filter(i => !i.read).length : 0,
+                auditSeenAt: staff.scope === 'admin' ? staff.auditSeenAt || null : null,
+                unread: staff.scope === 'admin' ? (current.audit || []).filter(a => (!staff.auditSeenAt || a.at > staff.auditSeenAt) && a.actor !== session.user).length : 0,
                 builtin: false
             });
         }
@@ -288,6 +290,10 @@ export async function handle(request) {
 
         if (path === 'profile' && request.method === 'PATCH') {
             return json(await updateOwnProfile(session, await request.json()));
+        }
+
+        if (path === 'audit/seen' && request.method === 'POST') {
+            return json(await markAuditSeen(realRole, session.user));
         }
 
         if (path === 'inbox/read' && request.method === 'POST') {

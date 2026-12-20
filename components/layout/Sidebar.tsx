@@ -72,7 +72,7 @@ export default function Sidebar({
 
                 {label}
 
-                {id === 'admin-users' && (user.unread || 0) > 0 && <em className="nav-badge">{user.unread}</em>}
+                {id === 'admin-audit' && (user.unread || 0) > 0 && <em className="nav-badge">{(user.unread || 0) > 99 ? '99+' : user.unread}</em>}
 
                 {page === id && <i />}
             </button>

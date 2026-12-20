@@ -212,7 +212,7 @@ export default function Followup({ role, name, isAdmin, data, onRefresh }: Props
                         <tbody>
                             {pageRows.map(({ p, gone, reminded }) => (
                                 <tr key={p.id}>
-                                    <td><b>{p.name}</b><br /><small>{p.id}</small></td>
+                                    <td><b>{p.name}</b><br /><small>{p.sourceId || 'ID belum tersedia'}</small></td>
                                     <td>{p.last}<br /><small>{gone} hari lalu</small></td>
                                     <td>{money(p.totalMinor)}<br /><small>{p.count}× donasi</small></td>
                                     <td>

@@ -61,6 +61,21 @@ export default function Home() {
         try { setUser(await api<User>('me')); } catch { /* biarkan tampilan lama */ }
     }, []);
 
+    // Angka di menu Pantau aktivitas tetap ada selama halamannya terbuka,
+    // dan baru hilang setelah admin pindah ke menu lain.
+    const auditBase = useRef<string | null>(null);
+    const prevPage = useRef<Page>('dashboard');
+
+    useEffect(() => {
+        if (page !== 'admin-audit') auditBase.current = user?.auditSeenAt ?? null;
+
+        if (prevPage.current === 'admin-audit' && page !== 'admin-audit' && user?.role === 'admin') {
+            void api('audit/seen', 'POST').then(reloadUser).catch(() => {});
+        }
+
+        prevPage.current = page;
+    }, [page, user, reloadUser]);
+
     const loadUser = useCallback(async () => {
         setChecking(true);
 
@@ -236,6 +251,8 @@ export default function Home() {
                                     key={page}
                                     view={page.slice(6) as 'review' | 'akad' | 'audit' | 'users' | 'roles'}
                                     data={workspace}
+                                    seenAt={auditBase.current}
+                                    me={user?.user || ''}
                                     onRefresh={async () => { await refresh(); await reloadUser(); }}
                                 />
                             )}

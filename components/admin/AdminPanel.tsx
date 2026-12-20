@@ -60,6 +60,8 @@ const showValue = (field: string, v: unknown) =>
 type Props = {
     view: 'review' | 'akad' | 'audit' | 'users' | 'roles';
     data: Workspace;
+    seenAt?: string | null;
+    me?: string;
     onRefresh: () => void | Promise<void>;
 };
 
@@ -87,7 +89,7 @@ const actionNames: Record<string, string> = {
     set_template: 'Ubah template pesan'
 };
 
-export default function AdminPanel({ view, data, onRefresh }: Props) {
+export default function AdminPanel({ view, data, seenAt, me, onRefresh }: Props) {
     const [admin, setAdmin] = useState<AdminData | null>(null);
     const [mode, setMode] = useState<'review' | 'all'>('review');
     const [query, setQuery] = useState('');
@@ -424,26 +426,6 @@ export default function AdminPanel({ view, data, onRefresh }: Props) {
                                 </button>
                             </div>
                         </div>
-
-                        {admin && (admin.inbox || []).length > 0 && (
-                            <div className="profile-feed">
-                                <div className="profile-feed-head">
-                                    <b>Perubahan profil terbaru{(admin.unread || 0) > 0 ? ` · ${admin.unread} baru` : ''}</b>
-                                    {(admin.unread || 0) > 0 && (
-                                        <button className="d5-btn ghost" onClick={async () => { await api('inbox/read', 'POST'); await loadAdmin(); await onRefresh(); }}>Tandai sudah dibaca</button>
-                                    )}
-                                </div>
-
-                                {(admin.inbox || []).slice(0, 5).map(item => (
-                                    <div key={item.id} className={'profile-item' + (item.read ? '' : ' unread')}>
-                                        <b>{item.name}</b> <small>({item.username}) · {new Date(item.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
-                                        <ul>
-                                            {item.changes.map((c, i) => <li key={i}>{c.label}: <s>{c.from || '-'}</s> → <b>{c.to || '-'}</b></li>)}
-                                        </ul>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
 
                         {!admin ? <p>Memuat…</p> : (
                             <div className="table-wrap">
@@ -806,8 +788,11 @@ export default function AdminPanel({ view, data, onRefresh }: Props) {
                                             <thead><tr><th>Waktu</th><th>Akun</th><th>Aktivitas</th><th>Data</th><th>Perubahan</th></tr></thead>
                                             <tbody>
                                                 {rows.map((a, i) => (
-                                                    <tr key={a.at + i}>
-                                                        <td>{new Date(a.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}</td>
+                                                    <tr key={a.at + i} className={a.actor !== me && (!seenAt || a.at > seenAt) ? 'audit-new' : undefined}>
+                                                        <td>
+                                                            {new Date(a.at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}
+                                                            {a.actor !== me && (!seenAt || a.at > seenAt) && <em className="audit-new-tag">Baru</em>}
+                                                        </td>
                                                         <td><b>{a.actorName}</b></td>
                                                         <td>{actionNames[a.action] || a.action}</td>
                                                         <td>

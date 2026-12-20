@@ -74,7 +74,7 @@ export async function adminOverview(role) {
         const before = a.before ? pick(a.before) : null;
 
         // Hanya bidang yang benar-benar berubah yang ditampilkan.
-        const changes = before && now
+        const changes = a.changes ? a.changes : before && now
             ? Object.keys(before).filter(k => before[k] !== now[k]).map(k => ({ field: k, before: before[k], after: now[k] ?? null }))
             : [];
 
@@ -85,7 +85,7 @@ export async function adminOverview(role) {
             role: a.role,
             actor: a.actor || a.role,
             actorName: a.actorName || ROLES[a.role] || a.role,
-            label: profile?.name || hit?.row?.name || '',
+            label: profile?.name || hit?.row?.name || a.label || '',
             amountMinor: hit?.kind === 'transaction' ? hit.row.amountMinor : null,
             date: hit?.kind === 'transaction' ? hit.row.date : null,
             changes
@@ -339,9 +339,26 @@ export async function updateOwnProfile(session, input) {
             if (state.inbox.length > 200) state.inbox.splice(0, state.inbox.length - 200);
 
             audit(state, session.role, 'update_own_profile', user.id);
+
+            // Rincian yang berubah ikut tercatat di Pantau aktivitas.
+            const entry = state.audit.at(-1);
+            entry.label = user.name;
+            entry.changes = changes.map(c => ({ field: c.label || c.field, before: c.from, after: c.to }));
         }
 
         return { ok: true, changed: changes.length };
+    });
+}
+
+export async function markAuditSeen(role, username) {
+    requireAdmin(role);
+
+    return mutate(state => {
+        const user = (state.users || []).find(u => u.username === username);
+
+        if (user) user.auditSeenAt = new Date().toISOString();
+
+        return { ok: true };
     });
 }
 
