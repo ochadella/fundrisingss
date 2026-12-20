@@ -16,9 +16,27 @@ const loadLocal = async () => {
 };
 function cloudConfig() { const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY; if (!url || !key)
     throw new Error('Database cloud belum dikonfigurasi.'); return { url: url.replace(/\/$/, ''), headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } }; }
-async function cloudRead() { const { url, headers } = cloudConfig(); const res = await fetch(`${url}/rest/v1/fundraising_state?id=eq.1&select=version,payload`, { headers, cache: 'no-store' }); if (!res.ok)
-    throw new Error('Database cloud tidak dapat dibaca.'); const [row] = await res.json(); if (!row)
-    throw new Error('Seed cloud belum diimpor.'); return { ...row.payload, version: row.version }; }
+let cache = null; // { version, payload }: salinan terakhir dari Supabase
+async function cloudRead() {
+    const { url, headers } = cloudConfig();
+    // Tanya versinya saja dulu (kecil). Kalau sama dengan salinan, tidak perlu unduh ulang.
+    if (cache) {
+        const head = await fetch(`${url}/rest/v1/fundraising_state?id=eq.1&select=version`, { headers, cache: 'no-store' });
+        if (head.ok) {
+            const [row] = await head.json();
+            if (row && row.version === cache.version)
+                return { ...structuredClone(cache.payload), version: cache.version };
+        }
+    }
+    const res = await fetch(`${url}/rest/v1/fundraising_state?id=eq.1&select=version,payload`, { headers, cache: 'no-store' });
+    if (!res.ok)
+        throw new Error('Database cloud tidak dapat dibaca.');
+    const [row] = await res.json();
+    if (!row)
+        throw new Error('Seed cloud belum diimpor.');
+    cache = { version: row.version, payload: row.payload };
+    return { ...structuredClone(row.payload), version: row.version };
+}
 export async function readState() { return cloud() ? cloudRead() : loadLocal(); }
 export async function mutate(fn) {
     if (cloud()) {
@@ -31,8 +49,10 @@ export async function mutate(fn) {
             const res = await fetch(`${url}/rest/v1/fundraising_state?id=eq.1&version=eq.${old}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=representation' }, body: JSON.stringify({ version: state.version, payload: state }) });
             if (!res.ok)
                 throw new Error('Gagal menyimpan data cloud.');
-            if ((await res.json()).length)
+            if ((await res.json()).length) {
+                cache = { version: state.version, payload: structuredClone(state) };
                 return result;
+            }
         }
         throw new Error('Data berubah bersamaan. Silakan coba ulang.');
     }
