@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import '@fontsource-variable/plus-jakarta-sans';
@@ -14,6 +14,12 @@ export const metadata: Metadata = {
         icon: 'https://res.cloudinary.com/kyfyfkw0/image/upload/v1797773942/Brand_Guidelines_-_SERIBU_SENYUM_2026_1.png',
         apple: 'https://res.cloudinary.com/kyfyfkw0/image/upload/v1797773942/Brand_Guidelines_-_SERIBU_SENYUM_2026_1.png'
     }
+};
+
+export const viewport: Viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover'
 };
 
 export default function RootLayout({
