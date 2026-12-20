@@ -18,7 +18,7 @@ const FEATURES = [
     ['Akses sesuai peran', 'Individual, Corporate, dan Admin hanya melihat data yang relevan.']
 ];
 
-function Otp({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function Otp({ value, onChange }: { value: string; onChange: (v: string) => void }) {
     const refs = useRef<Array<HTMLInputElement | null>>([]);
     const cells = Array.from({ length: 6 }, (_, i) => value[i] || '');
 

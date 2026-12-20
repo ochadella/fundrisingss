@@ -763,3 +763,11 @@ tr.audit-new td:first-child { box-shadow: inset 3px 0 0 #F5D547; }
     .main { padding: 0 12px; }
     .m-bar { padding-left: 12px; padding-right: 12px; }
 }
+
+/* kotak kode 6 digit di popup Ganti password */
+.pw-form .lg-otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.pw-form .lg-otp input{width:100%;height:58px;padding:0;text-align:center;font-size:23px;font-weight:700;color:#2D3979;border-radius:14px;border:1px solid #dfe6ee;background:#f7fafc;outline:0;transition:border-color .15s,box-shadow .15s,background .15s}
+.pw-form .lg-otp input:focus{background:#fff;border-color:#4DB2E6;box-shadow:0 0 0 4px rgba(77,178,230,.16)}
+.pw-center{text-align:center}
+.pw-wait{margin:8px 0 2px;font-size:13px;color:#7a869a}
+.pw-wait b{color:#2D3979}

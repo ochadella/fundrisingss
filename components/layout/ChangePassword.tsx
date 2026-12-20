@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { api } from '../../lib/format';
 import Popup from '../shared/Popup';
+import { Otp } from './Login';
 
 type Props = {
     forced?: boolean;
@@ -22,6 +23,15 @@ export default function ChangePassword({ forced, onClose, onDone, onLogout }: Pr
     const [again, setAgain] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [wait, setWait] = useState(0);
+
+    useEffect(() => {
+        if (wait <= 0) return;
+
+        const t = setTimeout(() => setWait(w => w - 1), 1000);
+
+        return () => clearTimeout(t);
+    }, [wait]);
 
     const sendCode = async () => {
         setError('');
@@ -33,6 +43,7 @@ export default function ChangePassword({ forced, onClose, onDone, onLogout }: Pr
             setSentTo(r.to);
             setDev(Boolean(r.dev));
             setCode('');
+            setWait(45);
             setStep('code');
         } catch (err) {
             setError((err as Error).message);
@@ -101,18 +112,23 @@ export default function ChangePassword({ forced, onClose, onDone, onLogout }: Pr
                 </div>
             ) : step === 'code' ? (
                 <form className="pw-form" onSubmit={checkCode}>
-                    <p className="pw-note">
-                        Kode 6 digit sudah dikirim ke <b>{sentTo}</b>.
-                        {dev && ' Mode lokal: kode dicetak di terminal server.'}
-                        {' '}
-                        <button type="button" className="lg-link" disabled={busy} onClick={sendCode}>Kirim ulang</button>
+                    <p className="pw-note pw-center">
+                        Kode 6 digit dikirim ke<br />
+                        <b>{sentTo}</b>
+                        {dev && <><br />Mode lokal: kode dicetak di terminal server.</>}
                     </p>
 
-                    <label>Kode dari email
-                        <input inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
-                    </label>
+                    <Otp value={code} onChange={setCode} />
 
                     {error && <p className="error" role="alert">{error}</p>}
+
+                    <p className="pw-center pw-wait">
+                        {wait > 0 ? (
+                            <>Kirim ulang kode dalam <b>{`00:${String(wait).padStart(2, '0')}`}</b></>
+                        ) : (
+                            <button type="button" className="lg-link" disabled={busy} onClick={sendCode}>Kirim ulang kode</button>
+                        )}
+                    </p>
 
                     <div className="modal-actions">
                         <button type="button" className="d5-btn ghost" onClick={onClose}>Batal</button>
