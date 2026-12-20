@@ -15,8 +15,8 @@ function redirect(location, cookies = []) {
 const fail = code => redirect(`/?login_error=${code}`, [stateCookie('', 0)]);
 
 export function googleStart(url) {
-    const id = process.env.GOOGLE_CLIENT_ID;
-    if (!id || !process.env.GOOGLE_CLIENT_SECRET) return fail('google_off');
+    const id = process.env.GOOGLE_CLIENT_ID?.trim();
+    if (!id || !process.env.GOOGLE_CLIENT_SECRET?.trim()) return fail('google_off');
     const state = randomBytes(24).toString('hex');
     const params = new URLSearchParams({
         client_id: id,
@@ -31,8 +31,8 @@ export function googleStart(url) {
 
 export async function googleCallback(request, url) {
     try {
-        const id = process.env.GOOGLE_CLIENT_ID;
-        const secret = process.env.GOOGLE_CLIENT_SECRET;
+        const id = process.env.GOOGLE_CLIENT_ID?.trim();
+        const secret = process.env.GOOGLE_CLIENT_SECRET?.trim();
         if (!id || !secret) return fail('google_off');
         if (url.searchParams.get('error')) return fail('google_cancel');
 

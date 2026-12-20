@@ -1,7 +1,7 @@
 import { HttpError } from '../services/fundraising.mjs';
 
 const cloud = () => Boolean(process.env.VERCEL || process.env.SUPABASE_URL);
-const configured = () => Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+const configured = () => Boolean(process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim());
 
 // Mode lokal tanpa Gmail: kode dicetak di terminal server (tidak pernah dilakukan di cloud).
 export const devMail = () => !configured() && !cloud();
@@ -16,18 +16,18 @@ export async function sendMail({ to, subject, text, html }) {
     }
 
     let nodemailer;
-    const name = 'nodemailer';
 
     try {
-        nodemailer = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ name)).default;
+        // Nama paket ditulis langsung supaya ikut terbawa ke build Vercel.
+        nodemailer = (await import('nodemailer')).default;
     } catch {
         throw new HttpError(503, 'Paket nodemailer belum terpasang. Jalankan: npm install nodemailer');
     }
 
-    const user = process.env.GMAIL_USER;
+    const user = process.env.GMAIL_USER?.trim();
     const transport = nodemailer.createTransport({
         service: 'gmail',
-        auth: { user, pass: process.env.GMAIL_APP_PASSWORD }
+        auth: { user, pass: process.env.GMAIL_APP_PASSWORD?.trim() }
     });
 
     try {
