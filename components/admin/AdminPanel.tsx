@@ -86,7 +86,8 @@ const actionNames: Record<string, string> = {
     create_role: 'Tambah peran',
     delete_role: 'Hapus peran',
     change_password: 'Ganti password sendiri',
-    set_template: 'Ubah template pesan'
+    set_template: 'Ubah template pesan',
+    sync_sheets: 'Sinkron Google Sheets'
 };
 
 export default function AdminPanel({ view, data, seenAt, me, onRefresh }: Props) {

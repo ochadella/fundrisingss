@@ -2,6 +2,8 @@ import { logReminder, setReminderTemplate } from './reminders.mjs';
 import { setActor } from '../auth/context.mjs';
 import { googleStart, googleCallback } from '../auth/google.mjs';
 import { forgotPassword, resetPassword, sendOwnOtp, verifyOwnOtp, verifyResetCode } from '../auth/otp.mjs';
+import { timingSafeEqual } from 'node:crypto';
+import { runSheetSync } from './sheet-sync.mjs';
 import { readState } from '../data/store.mjs';
 import {
     login,
@@ -147,6 +149,24 @@ export async function handle(request) {
                 200,
                 { 'Set-Cookie': cookie('', 0) }
             );
+        }
+
+        // Sinkron Google Sheets: dipanggil terjadwal (GitHub Actions) dengan kunci rahasia SYNC_SECRET.
+        if (path === 'sync-sheets' && request.method === 'POST') {
+            const want = process.env.SYNC_SECRET || '';
+            const got = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+
+            if (want.length < 16 || got.length !== want.length || !timingSafeEqual(Buffer.from(got), Buffer.from(want))) {
+                return json({ error: 'Tidak diizinkan.' }, 401);
+            }
+
+            try {
+                return json(await runSheetSync({ apply: url.searchParams.get('dry') !== '1' }));
+            } catch (err) {
+                console.error('[SINKRON GAGAL]', String(err?.message || err).slice(0, 300));
+
+                return json({ error: String(err?.message || 'Sinkron gagal.').slice(0, 300) }, 502);
+            }
         }
 
         const session = getSession(request);
