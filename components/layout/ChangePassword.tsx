@@ -1,0 +1,130 @@
+'use client';
+
+import { useState } from 'react';
+
+import { api } from '../../lib/format';
+import Popup from '../shared/Popup';
+
+type Props = {
+    forced?: boolean;
+    onClose?: () => void;
+    onDone: () => void;
+    onLogout?: () => void;
+};
+
+export default function ChangePassword({ forced, onClose, onDone, onLogout }: Props) {
+    const [step, setStep] = useState<'send' | 'form'>(forced ? 'form' : 'send');
+    const [sentTo, setSentTo] = useState('');
+    const [dev, setDev] = useState(false);
+    const [code, setCode] = useState('');
+    const [current, setCurrent] = useState('');
+    const [next, setNext] = useState('');
+    const [again, setAgain] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    const sendCode = async () => {
+        setError('');
+        setBusy(true);
+
+        try {
+            const r = await api<{ to: string; dev?: boolean }>('password-otp', 'POST');
+
+            setSentTo(r.to);
+            setDev(Boolean(r.dev));
+            setStep('form');
+        } catch (err) {
+            setError((err as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+
+        if (next !== again) {
+            setError('Konfirmasi password tidak sama.');
+            return;
+        }
+
+        setBusy(true);
+
+        try {
+            await api('change-password', 'POST', { current, next, ...(forced ? {} : { code }) });
+            onDone();
+        } catch (err) {
+            setError((err as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Popup
+            title={forced ? 'Buat password baru' : 'Ganti password'}
+            subtitle={forced
+                ? 'Password dari admin hanya sementara. Buat password sendiri sebelum mulai bekerja.'
+                : 'Demi keamanan, perubahan password perlu kode verifikasi dari email akunmu.'}
+            onClose={forced ? undefined : onClose}
+        >
+            {step === 'send' ? (
+                <div className="pw-form">
+                    <p className="pw-note">Kami akan mengirim kode 6 digit ke email yang terdaftar di akunmu. Kode berlaku 10 menit.</p>
+
+                    {error && <p className="error" role="alert">{error}</p>}
+
+                    <div className="modal-actions">
+                        <button type="button" className="d5-btn ghost" onClick={onClose}>Batal</button>
+
+                        <button type="button" className="d5-btn neon" disabled={busy} onClick={sendCode}>
+                            {busy ? 'Mengirim…' : 'Kirim kode ke email'}
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <form className="pw-form" onSubmit={submit}>
+                    {!forced && (
+                        <>
+                            <p className="pw-note">
+                                Kode dikirim ke <b>{sentTo}</b>.
+                                {dev && ' Mode lokal: kode dicetak di terminal server.'}
+                                {' '}
+                                <button type="button" className="lg-link" disabled={busy} onClick={sendCode}>Kirim ulang</button>
+                            </p>
+
+                            <label>Kode dari email
+                                <input inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
+                            </label>
+                        </>
+                    )}
+
+                    <label>{forced ? 'Password dari admin' : 'Password saat ini'}
+                        <input type="password" value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" required />
+                    </label>
+
+                    <label>Password baru <small>(minimal 8 karakter)</small>
+                        <input type="password" value={next} onChange={e => setNext(e.target.value)} autoComplete="new-password" required minLength={8} />
+                    </label>
+
+                    <label>Ulangi password baru
+                        <input type="password" value={again} onChange={e => setAgain(e.target.value)} autoComplete="new-password" required minLength={8} />
+                    </label>
+
+                    {error && <p className="error" role="alert">{error}</p>}
+
+                    <div className="modal-actions">
+                        {forced && onLogout && (
+                            <button type="button" className="d5-btn ghost" onClick={onLogout}>Keluar</button>
+                        )}
+
+                        <button className="d5-btn neon" disabled={busy} type="submit">
+                            {busy ? 'Menyimpan…' : 'Simpan password'}
+                        </button>
+                    </div>
+                </form>
+            )}
+        </Popup>
+    );
+}

@@ -1,0 +1,33 @@
+{
+  "sourceRows": 2302,
+  "includedRows": 2158,
+  "reviewRows": 144,
+  "includedMinor": 545285265323,
+  "rawNumericMinor": 679994186023,
+  "profileCount": 834,
+  "flags": {
+    "kontak_berbeda": 299,
+    "nama_berbeda_satu_id": 666,
+    "perusahaan_ke_galis": 60,
+    "nominal_tidak_valid": 11,
+    "mutasi_perlu_rekonsiliasi": 9,
+    "klasifikasi_belum_diputuskan": 14,
+    "id_kosong": 15,
+    "nama_kosong": 8,
+    "kwitansi_kosong": 1450,
+    "kwitansi_berulang": 62,
+    "non_tunai": 28,
+    "baris_identik": 57,
+    "akad_kosong": 3,
+    "tanggal_tidak_valid": 3,
+    "status_bukan_masuk": 3
+  },
+  "categoryRows": {
+    "personal": 1484,
+    "holding": 84,
+    "csr": 102,
+    "event": 575,
+    "pitching": 43,
+    "unassigned": 14
+  }
+}

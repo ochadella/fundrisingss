@@ -1,0 +1,352 @@
+/* v4: permukaan lembut (neumorphic ringan). Palet brand tidak diubah. */
+
+.card {
+    border: 0;
+    background: #fff;
+    border-radius: 26px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 1px 0 #fff inset, 0 20px 44px rgba(45, 57, 121, .07), 0 2px 6px rgba(45, 57, 121, .05);
+}
+
+.nav.active {
+    color: var(--brand-navy);
+    font-weight: 700;
+    background: #fff;
+    border-color: #fff;
+    box-shadow: 0 10px 20px rgba(45, 57, 121, .12), inset 0 0 0 1px rgba(45, 57, 121, .07);
+}
+
+.nav.active .nav-icon {
+    color: #fff;
+    background: var(--brand-navy);
+}
+
+.seg {
+    display: inline-flex;
+    padding: 5px;
+    gap: 2px;
+    border-radius: 999px;
+    background: #eaf1f6;
+    box-shadow: inset 0 2px 6px rgba(45, 57, 121, .12);
+}
+
+.seg button {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.seg button.on {
+    background: #fff;
+    color: var(--brand-navy);
+    box-shadow: 0 5px 12px rgba(45, 57, 121, .16), inset 0 0 0 1px rgba(45, 57, 121, .06);
+}
+
+.status-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: auto;
+    min-width: 0;
+    padding: 6px 30px 6px 13px;
+    border: 1px solid #d5e8f3;
+    border-radius: 999px;
+    background: #f3f9fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232d3979' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color: var(--brand-navy);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.status-select:disabled { opacity: .55; cursor: default; }
+
+.folder-art {
+    position: absolute;
+    right: 270px;
+    top: 12px;
+    width: 250px;
+    height: auto;
+    filter: drop-shadow(0 14px 18px rgba(45, 57, 121, .18));
+    pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+    .folder-art { display: none; }
+}
+
+.gauge {
+    position: relative;
+    flex: none;
+    width: 190px;
+    height: 100px;
+    overflow: hidden;
+}
+
+.gauge::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: conic-gradient(from 270deg, #4db2e6 0deg, #2d3979 calc(var(--p) * 1.8deg), #e9f1f7 calc(var(--p) * 1.8deg), #e9f1f7 180deg, transparent 180deg);
+}
+
+.gauge::after {
+    content: "";
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 142px;
+    height: 142px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 6px 12px rgba(45, 57, 121, .10);
+}
+
+.gauge-inner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    z-index: 2;
+    text-align: center;
+}
+
+.gauge-inner strong {
+    font-size: 24px;
+    color: var(--brand-navy);
+}
+
+/* ===== Folder kategori (terinspirasi portofolio) ===== */
+.folders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 22px;
+    padding-top: 26px;
+}
+
+.folder {
+    position: relative;
+    height: 190px;
+    outline: none;
+}
+
+.folder-back {
+    position: absolute;
+    inset: 22px 0 0 0;
+    border-radius: 22px;
+    background: #d9ecf8;
+}
+
+.folder-back::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -16px;
+    width: 46%;
+    height: 34px;
+    border-radius: 16px 22px 0 0;
+    background: #d9ecf8;
+}
+
+.folder-papers {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 14px;
+    height: 110px;
+    display: flex;
+    gap: 6px;
+    z-index: 1;
+}
+
+.folder-papers i {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 7px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 6px 14px rgba(45, 57, 121, .16);
+    transform: translateY(18px);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.folder-papers i:nth-child(1) { flex: 1.8; }
+.folder-papers i b { height: 22px; border-radius: 6px; background: var(--c); opacity: .9; }
+.folder-papers i u { height: 5px; border-radius: 3px; background: #e5eef5; text-decoration: none; }
+
+.folder:hover .folder-papers i,
+.folder:focus-visible .folder-papers i { transform: translateY(-6px); }
+.folder:hover .folder-papers i:nth-child(2),
+.folder:focus-visible .folder-papers i:nth-child(2) { transform: translateY(-12px) rotate(2deg); transition-delay: .04s; }
+.folder:hover .folder-papers i:nth-child(3),
+.folder:focus-visible .folder-papers i:nth-child(3) { transform: translateY(-4px) rotate(4deg); transition-delay: .08s; }
+
+.folder-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 112px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #e9f4fb 100%);
+    box-shadow: 0 18px 30px rgba(45, 57, 121, .12), inset 0 1px 0 #fff;
+    transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.folder:hover .folder-front { transform: translateY(4px); box-shadow: 0 24px 38px rgba(45, 57, 121, .18), inset 0 1px 0 #fff; }
+
+.folder-front strong { font-size: 30px; letter-spacing: -1px; color: var(--brand-navy); line-height: 1; }
+.folder-front span { color: var(--ink); font-size: 14px; margin-top: 4px; }
+.folder-front small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* ===== Gerak halus (tanpa JS) ===== */
+@keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.folder-art { animation: float-soft 7s ease-in-out infinite; }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+@supports (animation-timeline: view()) {
+    .rise-children > * {
+        animation: rise-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .folder-art, .rise-children > * { animation: none; }
+    .folder-papers i, .folder-front { transition: none; }
+}
+
+/* ===== Transisi halaman, skeleton, sparkline (terinspirasi video referensi) ===== */
+.page-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background: linear-gradient(120deg, #1d2658, #2d3979 60%, #216fa0);
+    border-radius: 0 55% 55% 0 / 0 50% 50% 0;
+    transform: translateX(-115%);
+    animation: wipe 620ms cubic-bezier(.65, 0, .35, 1) forwards;
+}
+
+@keyframes wipe {
+    0% { transform: translateX(-115%); }
+    45% { transform: translateX(0); border-radius: 0; }
+    100% { transform: translateX(115%); }
+}
+
+.page-in > * {
+    animation: page-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.page-in > *:nth-child(2) { animation-delay: .05s; }
+.page-in > *:nth-child(3) { animation-delay: .10s; }
+.page-in > *:nth-child(4) { animation-delay: .15s; }
+.page-in > *:nth-child(n+5) { animation-delay: .2s; }
+
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.skeleton-page { display: grid; gap: 18px; }
+.sk-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+.sk {
+    height: 130px;
+    border-radius: 24px;
+    background: linear-gradient(100deg, #e6eff6 30%, #f6fafd 50%, #e6eff6 70%) 0 0 / 220% 100%;
+    animation: sk-shine 1.3s linear infinite;
+}
+
+.sk-hero { height: 170px; }
+.sk-wide { height: 280px; }
+
+@keyframes sk-shine { to { background-position: -120% 0; } }
+
+.sparkline {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    width: 120px;
+    height: 36px;
+    fill: none;
+    pointer-events: none;
+}
+
+.sparkline polyline {
+    stroke: rgba(255, 255, 255, .95);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.4s .3s ease-out forwards;
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .page-wipe, .page-in > *, .sk { animation: none; }
+    .page-wipe { display: none; }
+    .sparkline polyline { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ===== Layar sempit / browser di-zoom: menu jadi bilah ringkas di atas ===== */
+@media (max-width: 900px) {
+    .shell { display: block; padding: 10px; }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        min-height: 0;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        overflow: visible;
+        border-radius: 22px;
+    }
+
+    .brand { margin: 0; }
+    .brand > small, .nav-label, .side-bottom .workspace { display: none; }
+    .brand-logo { width: 120px; }
+
+    .sidebar-nav {
+        display: flex;
+        flex: 1;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 2px;
+    }
+
+    .nav { width: auto; white-space: nowrap; }
+
+    .side-bottom {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        border: 0;
+    }
+
+    .side-bottom .logout { width: auto; }
+}
