@@ -9,6 +9,7 @@ import {
 
 import Login from '../components/layout/Login';
 import Sidebar from '../components/layout/Sidebar';
+import BrandLogo from '../components/layout/BrandLogo';
 import Overview from '../components/dashboard/Overview';
 import Profiles from '../components/fundraising/Profiles';
 import Donors from '../components/fundraising/Donors';
@@ -37,8 +38,13 @@ export default function Home() {
     const [scope, setScope] = useState<'riani' | 'galis'>('riani');
     const [showPw, setShowPw] = useState(false);
 
+    // Menu geser di layar kecil.
+    const [menu, setMenu] = useState(false);
+
     // Lembaran gelap menyapu layar saat pindah halaman; isi diganti di tengah sapuan.
     const go = useCallback((next: Page) => {
+        setMenu(false);
+
         if (next === page) return;
 
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -178,8 +184,18 @@ export default function Home() {
     }
 
     return (
-        <div className="shell">
+        <div className={'shell' + (menu ? ' menu-open' : '')}>
             {wipe && <div className="page-wipe" aria-hidden="true" />}
+
+            <div className="m-bar">
+                <button type="button" className="m-burger" aria-label={menu ? 'Tutup menu' : 'Buka menu'} aria-expanded={menu} onClick={() => setMenu(o => !o)}>
+                    <span /><span /><span />
+                </button>
+
+                <BrandLogo />
+            </div>
+
+            <div className="m-overlay" onClick={() => setMenu(false)} aria-hidden="true" />
 
             <Sidebar
                 user={user}

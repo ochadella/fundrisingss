@@ -166,6 +166,25 @@ export async function resetPassword(input) {
     return { ok: true };
 }
 
+// Langkah 2 ganti password: cek kode dulu (belum dihabiskan; baru habis saat password disimpan).
+export async function verifyOwnOtp(session, input) {
+    if (!session) throw new HttpError(401, 'Silakan login.');
+
+    const result = await mutate(state => {
+        const user = (state.users || []).find(u => u.username === session.user && u.active !== false);
+
+        if (!user) return { error: 'Akun tidak ditemukan.' };
+
+        const bad = verifyOtp(state, user, 'password', input?.code, true);
+
+        return bad ? { error: bad } : { ok: true };
+    });
+
+    if (result.error) throw new HttpError(400, result.error);
+
+    return { ok: true };
+}
+
 export async function sendOwnOtp(session) {
     if (!session) throw new HttpError(401, 'Silakan login.');
 

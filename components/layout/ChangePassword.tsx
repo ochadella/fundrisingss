@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default function ChangePassword({ forced, onClose, onDone, onLogout }: Props) {
-    const [step, setStep] = useState<'send' | 'form'>(forced ? 'form' : 'send');
+    const [step, setStep] = useState<'send' | 'code' | 'form'>(forced ? 'form' : 'send');
     const [sentTo, setSentTo] = useState('');
     const [dev, setDev] = useState(false);
     const [code, setCode] = useState('');
@@ -32,6 +32,22 @@ export default function ChangePassword({ forced, onClose, onDone, onLogout }: Pr
 
             setSentTo(r.to);
             setDev(Boolean(r.dev));
+            setCode('');
+            setStep('code');
+        } catch (err) {
+            setError((err as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const checkCode = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setBusy(true);
+
+        try {
+            await api('password-otp/verify', 'POST', { code });
             setStep('form');
         } catch (err) {
             setError((err as Error).message);
@@ -83,23 +99,31 @@ export default function ChangePassword({ forced, onClose, onDone, onLogout }: Pr
                         </button>
                     </div>
                 </div>
+            ) : step === 'code' ? (
+                <form className="pw-form" onSubmit={checkCode}>
+                    <p className="pw-note">
+                        Kode 6 digit sudah dikirim ke <b>{sentTo}</b>.
+                        {dev && ' Mode lokal: kode dicetak di terminal server.'}
+                        {' '}
+                        <button type="button" className="lg-link" disabled={busy} onClick={sendCode}>Kirim ulang</button>
+                    </p>
+
+                    <label>Kode dari email
+                        <input inputMode="numeric" maxLength={6} autoComplete="one-time-code" autoFocus value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
+                    </label>
+
+                    {error && <p className="error" role="alert">{error}</p>}
+
+                    <div className="modal-actions">
+                        <button type="button" className="d5-btn ghost" onClick={onClose}>Batal</button>
+
+                        <button className="d5-btn neon" disabled={busy || code.length !== 6} type="submit">
+                            {busy ? 'Memeriksa…' : 'Verifikasi kode'}
+                        </button>
+                    </div>
+                </form>
             ) : (
                 <form className="pw-form" onSubmit={submit}>
-                    {!forced && (
-                        <>
-                            <p className="pw-note">
-                                Kode dikirim ke <b>{sentTo}</b>.
-                                {dev && ' Mode lokal: kode dicetak di terminal server.'}
-                                {' '}
-                                <button type="button" className="lg-link" disabled={busy} onClick={sendCode}>Kirim ulang</button>
-                            </p>
-
-                            <label>Kode dari email
-                                <input inputMode="numeric" maxLength={6} autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
-                            </label>
-                        </>
-                    )}
-
                     <label>{forced ? 'Password dari admin' : 'Password saat ini'}
                         <input type="password" value={current} onChange={e => setCurrent(e.target.value)} autoComplete="current-password" required />
                     </label>

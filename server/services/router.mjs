@@ -1,7 +1,7 @@
 import { logReminder, setReminderTemplate } from './reminders.mjs';
 import { setActor } from '../auth/context.mjs';
 import { googleStart, googleCallback } from '../auth/google.mjs';
-import { forgotPassword, resetPassword, sendOwnOtp, verifyResetCode } from '../auth/otp.mjs';
+import { forgotPassword, resetPassword, sendOwnOtp, verifyOwnOtp, verifyResetCode } from '../auth/otp.mjs';
 import { readState } from '../data/store.mjs';
 import {
     login,
@@ -302,6 +302,10 @@ export async function handle(request) {
 
         if (path === 'password-otp' && request.method === 'POST') {
             return json(await sendOwnOtp(session));
+        }
+
+        if (path === 'password-otp/verify' && request.method === 'POST') {
+            return json(await verifyOwnOtp(session, await request.json()));
         }
 
         if (path === 'change-password' && request.method === 'POST') {
