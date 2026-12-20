@@ -9,7 +9,11 @@ import './v5.css';
 
 export const metadata: Metadata = {
     title: 'Seribu Senyum | Fundraising Workspace',
-    description: 'Workspace internal fundraising'
+    description: 'Workspace internal fundraising',
+    icons: {
+        icon: 'https://res.cloudinary.com/kyfyfkw0/image/upload/v1797773942/Brand_Guidelines_-_SERIBU_SENYUM_2026_1.png',
+        apple: 'https://res.cloudinary.com/kyfyfkw0/image/upload/v1797773942/Brand_Guidelines_-_SERIBU_SENYUM_2026_1.png'
+    }
 };
 
 export default function RootLayout({

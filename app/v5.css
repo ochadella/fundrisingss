@@ -692,6 +692,6 @@ th { font-weight: 700; }
 .fu-stats .fu-stat:hover { transform: translateY(-3px); }
 
 /* aktivitas yang belum pernah dilihat admin */
-tr.audit-new td { background: linear-gradient(90deg, #fff6c2, #fffbe3 60%, #fffdf2); }
-tr.audit-new td:first-child { box-shadow: inset 4px 0 0 #FCD100; }
-.audit-new-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #FCD100; color: #2D3979; font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .02em; vertical-align: middle; }
+tr.audit-new td { background: #fffbea; }
+tr.audit-new td:first-child { box-shadow: inset 3px 0 0 #F5D547; }
+.audit-new-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: #fdf0b8; color: #6b5a00; font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .02em; vertical-align: middle; }
