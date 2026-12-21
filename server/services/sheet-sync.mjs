@@ -1,7 +1,7 @@
 // Sinkron Google Sheets -> web (satu arah, hanya membaca sheet).
 // - Baris baru di sheet masuk ke web (bersih = langsung masuk rekap, bermasalah = antrean review, sama seperti impor awal).
 // - Baris lama yang diedit di sheet menimpa nilainya di web (kunci pencocokan: No. kwitansi).
-// - Baris yang hilang dari sheet TIDAK dihapus: ditandai 'tidak_ada_di_sheet' dan keluar dari rekap sampai admin memutuskan.
+// - Baris yang hilang dari sheet ikut dihapus di web (soft delete: deletedAt + deletedBy 'sheets', tercatat di audit, bisa dipulihkan).
 // - Transaksi yang dibuat di web (sourceRow kosong) dan yang sudah dihapus tidak disentuh.
 import { createSign } from 'node:crypto';
 import { mutate, readState } from '../data/store.mjs';
@@ -206,7 +206,7 @@ export function applyTo(state, { tx: sheetTx, profiles: sheetProfiles }) {
         pool.set(k, [...(pool.get(k) || []), w]);
     }
 
-    const out = { sheet: sheetTx.length, web: web.length, same: 0, added: 0, changed: 0, missing: 0, newMissing: 0, restored: 0 };
+    const out = { sheet: sheetTx.length, web: web.length, same: 0, added: 0, changed: 0, deleted: 0, restored: 0 };
     const unmatched = [];
 
     for (const s of sheetTx) {
@@ -302,18 +302,15 @@ export function applyTo(state, { tx: sheetTx, profiles: sheetProfiles }) {
         }
     }
 
-    // Ada di web tapi sudah tidak di sheet: tandai, jangan hapus. Keluar dari rekap sampai admin memutuskan.
+    // Ada di web tapi sudah tidak di sheet: ikut dihapus (soft delete, bisa dipulihkan dan tercatat di audit).
+    const now = new Date().toISOString();
+
     for (const w of leftovers) {
         if (taken.has(w)) continue;
 
-        if (!w.flags?.includes(MISSING)) {
-            w.flags = [...(w.flags || []), MISSING];
-            w.blockingFlags = [...(w.blockingFlags || []), MISSING];
-            w.review = 'review';
-            out.newMissing++;
-        }
-
-        out.missing++;
+        w.deletedAt = now;
+        w.deletedBy = 'sheets';
+        out.deleted++;
     }
 
     return out;
@@ -330,7 +327,7 @@ export async function runSheetSync({ apply = true, rows } = {}) {
         counts = applyTo(state, computed);
         state.sheetSync = { at: new Date().toISOString(), ...counts };
 
-        if (counts.added || counts.changed || counts.newMissing || counts.restored) {
+        if (counts.added || counts.changed || counts.deleted || counts.restored) {
             state.audit ??= [];
             state.audit.push({
                 role: 'admin',
@@ -339,7 +336,7 @@ export async function runSheetSync({ apply = true, rows } = {}) {
                 action: 'sync_sheets',
                 id: 'sps-2026',
                 at: state.sheetSync.at,
-                label: `${counts.added} baru, ${counts.changed} berubah, ${counts.newMissing} baru hilang dari sheet`
+                label: `${counts.added} baru, ${counts.changed} berubah, ${counts.deleted} dihapus`
             });
         }
 
