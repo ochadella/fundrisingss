@@ -206,7 +206,7 @@ export function applyTo(state, { tx: sheetTx, profiles: sheetProfiles }) {
         pool.set(k, [...(pool.get(k) || []), w]);
     }
 
-    const out = { sheet: sheetTx.length, web: web.length, same: 0, added: 0, changed: 0, deleted: 0, restored: 0 };
+    const out = { sheet: sheetTx.length, web: web.length, same: 0, added: 0, changed: 0, deleted: 0, restored: 0, moved: 0 };
     const unmatched = [];
 
     for (const s of sheetTx) {
@@ -215,6 +215,8 @@ export function applyTo(state, { tx: sheetTx, profiles: sheetProfiles }) {
 
         if (list?.length) {
             const w = list.shift();
+
+            if (w.sourceRow !== s.sourceRow) out.moved++;
 
             w.sourceRow = s.sourceRow;
             w.src = k;
@@ -319,7 +321,12 @@ export function applyTo(state, { tx: sheetTx, profiles: sheetProfiles }) {
 export async function runSheetSync({ apply = true, rows } = {}) {
     const computed = compute(rows || await googleRows());
 
-    if (!apply) return { dryRun: true, ...applyTo(structuredClone(await readState()), computed) };
+    // Cek dulu di salinan: kalau tidak ada yang berubah, jangan menulis ke database (hemat, dan aman dipanggil sering).
+    const probe = applyTo(structuredClone(await readState()), computed);
+
+    if (!apply) return { dryRun: true, ...probe };
+
+    if (!(probe.added || probe.changed || probe.deleted || probe.restored || probe.moved)) return { dryRun: false, ...probe };
 
     let counts;
 
@@ -344,4 +351,28 @@ export async function runSheetSync({ apply = true, rows } = {}) {
     });
 
     return { dryRun: false, ...counts };
+}
+
+// Dipanggil dari halaman web yang sedang terbuka (tiap ~20 detik), supaya perubahan di sheet cepat tampil.
+// Dibatasi: satu proses sekali jalan, jeda minimal antar proses, error tidak dilempar ke pengguna.
+let running = null;
+let lastRun = 0;
+
+export async function autoSheetSync(minGapMs = 15000) {
+    if (running) return running;
+
+    if (Date.now() - lastRun < minGapMs) return { skipped: true };
+
+    lastRun = Date.now();
+
+    running = runSheetSync({ apply: true })
+        .then(r => ({ ran: true, added: r.added, changed: r.changed, deleted: r.deleted }))
+        .catch(err => {
+            console.error('[SINKRON OTOMATIS GAGAL]', String(err?.message || err).slice(0, 300));
+
+            return { error: true };
+        })
+        .finally(() => { running = null; });
+
+    return running;
 }

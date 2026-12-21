@@ -3,7 +3,7 @@ import { setActor } from '../auth/context.mjs';
 import { googleStart, googleCallback } from '../auth/google.mjs';
 import { forgotPassword, resetPassword, sendOwnOtp, verifyOwnOtp, verifyResetCode } from '../auth/otp.mjs';
 import { timingSafeEqual } from 'node:crypto';
-import { runSheetSync } from './sheet-sync.mjs';
+import { autoSheetSync, runSheetSync } from './sheet-sync.mjs';
 import { readState } from '../data/store.mjs';
 import {
     login,
@@ -384,6 +384,11 @@ export async function handle(request) {
                     await request.json()
                 )
             );
+        }
+
+        // Dipicu halaman yang sedang terbuka: tarik perubahan terbaru dari Google Sheets (dibatasi jedanya).
+        if (path === 'sync-sheets/auto' && request.method === 'POST') {
+            return json(await autoSheetSync());
         }
 
         if (

@@ -143,6 +143,22 @@ export default function Home() {
         };
     }, [refresh, user]);
 
+    // Selama halaman terbuka, tarik perubahan terbaru dari Google Sheets tiap ~20 detik.
+    // Hasilnya ikut tampil lewat penyegaran data di atas.
+    useEffect(() => {
+        if (!user) return;
+
+        const tick = () => {
+            if (document.visibilityState === 'visible') void api('sync-sheets/auto', 'POST').catch(() => {});
+        };
+
+        tick();
+
+        const timer = setInterval(tick, 20000);
+
+        return () => clearInterval(timer);
+    }, [user]);
+
     const changeMonth = (value: string) => {
         requestVersion.current++;
         setMonth(value);
